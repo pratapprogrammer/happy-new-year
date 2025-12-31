@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Happy New Year 🎆</title>
+
+<style>
+  body {
+    margin: 0;
+    height: 100vh;
+    background: radial-gradient(circle at bottom, #020024, #090979, #000);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    color: white;
+    font-family: Arial, sans-serif;
+    overflow: hidden;
+    text-align: center;
+  }
+
+  .container {
+    z-index: 10;
+  }
+
+  h1 {
+    font-size: 3rem;
+    margin-bottom: 20px;
+  }
+
+  #countdown {
+    font-size: 2rem;
+  }
+
+  .firework {
+    position: absolute;
+    width: 6px;
+    height: 6px;
+    animation: explode 1.2s ease-out infinite;
+  }
+
+  @keyframes explode {
+    0% { box-shadow: none; opacity: 1; }
+    100% {
+      box-shadow:
+        0 -100px red,
+        70px -70px gold,
+        100px 0 cyan,
+        70px 70px magenta,
+        0 100px lime,
+        -70px 70px orange,
+        -100px 0 violet,
+        -70px -70px white;
+      opacity: 0;
+    }
+  }
+</style>
+</head>
+
+<body>
+
+<div class="container">
+  <h1 id="title">🎉 Countdown to New Year 🎉</h1>
+  <div id="countdown"></div>
+  <p>(Click anywhere once to enable sound)</p>
+</div>
+
+<!-- Music (NOT autoplaying) -->
+<audio id="bg-music" loop>
+  <source src="newyear.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+  const music = document.getElementById("bg-music");
+  let audioAllowed = false;
+  let started = false;
+
+  // Allow audio after user interaction
+  document.body.addEventListener("click", () => {
+    audioAllowed = true;
+  }, { once: true });
+
+  const title = document.getElementById("title");
+  const countdownEl = document.getElementById("countdown");
+
+  function getNextNewYear() {
+    const now = new Date();
+    return new Date(now.getFullYear() + 1, 0, 1, 0, 0, 0);
+  }
+
+  const newYear = getNextNewYear();
+
+  function updateCountdown() {
+    const now = new Date();
+    const diff = newYear - now;
+
+    if (diff <= 0 && !started) {
+      started = true;
+      title.innerHTML = "🎆 HAPPY NEW YEAR 🎆";
+      countdownEl.innerHTML = "00 : 00 : 00";
+      startFireworks();
+
+      if (audioAllowed) {
+        music.play();
+      }
+      clearInterval(timer);
+      return;
+    }
+
+    const hrs = Math.floor(diff / (1000 * 60 * 60));
+    const mins = Math.floor((diff / (1000 * 60)) % 60);
+    const secs = Math.floor((diff / 1000) % 60);
+
+    countdownEl.innerHTML =
+      `${hrs.toString().padStart(2, "0")} : 
+       ${mins.toString().padStart(2, "0")} : 
+       ${secs.toString().padStart(2, "0")}`;
+  }
+
+  const timer = setInterval(updateCountdown, 1000);
+  updateCountdown();
+
+  function startFireworks() {
+    setInterval(() => {
+      const fw = document.createElement("div");
+      fw.className = "firework";
+      fw.style.left = Math.random() * window.innerWidth + "px";
+      fw.style.top = Math.random() * window.innerHeight + "px";
+      document.body.appendChild(fw);
+      setTimeout(() => fw.remove(), 1200);
+    }, 300);
+  }
+</script>
+
+</body>
+</html>
